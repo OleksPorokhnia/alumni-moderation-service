@@ -1,0 +1,14 @@
+services:
+  db_moderation:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: alumni_moderation_service
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: alumni
+    volumes:
+      - db_data_moderation:/var/lib/postgresql/data
+    ports:
+      - "5446:5432"
+
+volumes:
+  db_data_moderation:
