@@ -1,18 +1,22 @@
 package com.alex.project.service;
 
+import com.alex.project.controller.UserServiceClient;
 import com.alex.project.dto.ModerationRequestDto;
-import com.alex.project.dto.ProfileChangesDto;
+import com.alex.project.dto.ProfileDto;
 import com.alex.project.entity.ModerationRequests;
 import com.alex.project.enums.Status;
 import com.alex.project.enums.TargetType;
 import com.alex.project.repository.ModerationRequestRepository;
 import com.alex.project.utils.ProfileMapper;
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @ApplicationScoped
 public class ModerationRequestService {
@@ -23,8 +27,18 @@ public class ModerationRequestService {
     @Inject
     ProfileMapper profileMapper;
 
+    @RestClient
+    UserServiceClient userServiceClient;
+
+
+    public List<ModerationRequests> getAllModerationRequests() {
+        return moderationRequestRepository.findAll().list();
+    }
+
+    public List<ModerationRequests> getAllPendingModerationRequests(){ return moderationRequestRepository.find("status", Status.PENDING).stream().toList();}
+
     @Transactional
-    public Response createModerationRequest(ModerationRequestDto moderationRequestDto) {
+    public void createModerationRequest(ModerationRequestDto moderationRequestDto) {
         ModerationRequests moderationRequests = new ModerationRequests();
 
         moderationRequests.setStatus(Status.PENDING);
@@ -34,8 +48,6 @@ public class ModerationRequestService {
         moderationRequests.setCreated_at(LocalDateTime.now());
 
         moderationRequestRepository.persist(moderationRequests);
-
-        return Response.ok().build();
     }
 
     @Transactional
@@ -47,16 +59,20 @@ public class ModerationRequestService {
         moderationRequests.setModerator(moderatorName);
         moderationRequests.setUpdated_at(LocalDateTime.now());
 
-        if(moderationRequests.getTargetType() == TargetType.PROFILE) {
-            ProfileChangesDto profileChangesDto = (ProfileChangesDto) moderationRequests.getChanges();
-            ProfileChangesDto oldState = (ProfileChangesDto) moderationRequests.getOldState();
+        moderationRequestRepository.persist(moderationRequests);
 
-            profileMapper.updateProfileFromDto(profileChangesDto, oldState);
+        if(moderationRequests.getTargetType() == TargetType.PROFILE) {
+            ProfileDto profileDto = (ProfileDto) moderationRequests.getChanges();
+            if(moderationRequests.getOldState() != null){
+                ProfileDto oldState = (ProfileDto) moderationRequests.getOldState();
+
+                profileMapper.updateProfileFromDto(profileDto, oldState);
+            }
+
+            userServiceClient.acceptChanges(profileDto);
         }else if(moderationRequests.getTargetType() == TargetType.POST){
             //post notification sending
         }
-
-        moderationRequestRepository.persist(moderationRequests);
     }
 
     @Transactional
@@ -70,8 +86,8 @@ public class ModerationRequestService {
         moderationRequests.setUpdated_at(LocalDateTime.now());
 
         if(moderationRequests.getTargetType() == TargetType.PROFILE) {
-            ProfileChangesDto profileChangesDto = (ProfileChangesDto) moderationRequests.getChanges();
-            String name = profileChangesDto.getName();
+            ProfileDto profileDto = (ProfileDto) moderationRequests.getChanges();
+            String name = profileDto.getName();
         }else if(moderationRequests.getTargetType() == TargetType.POST){
             //post notification sending
         }

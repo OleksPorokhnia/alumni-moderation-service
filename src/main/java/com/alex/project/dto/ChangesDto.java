@@ -10,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
         property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = ProfileChangesDto.class, name = "PROFILE"),
+        @JsonSubTypes.Type(value = ProfileDto.class, name = "PROFILE"),
         @JsonSubTypes.Type(value = PostChangesDto.class, name = "POST")
 })
 public interface ChangesDto {

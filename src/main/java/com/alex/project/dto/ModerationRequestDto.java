@@ -8,18 +8,28 @@ public class ModerationRequestDto {
     private TargetType targetType;
     private OperationType operationType;
     private ChangesDto changes;
+    private ChangesDto oldState;
     private Status status;
     private String rejectionReason;
 
-    public ModerationRequestDto(TargetType targetType, OperationType operationType, ChangesDto changes, Status status, String rejectionReason) {
+    public ModerationRequestDto(TargetType targetType, OperationType operationType, ChangesDto changes, Status status, String rejectionReason, ChangesDto oldState) {
         this.targetType = targetType;
         this.operationType = operationType;
         this.changes = changes;
         this.status = status;
         this.rejectionReason = rejectionReason;
+        this.oldState = oldState;
     }
 
     public ModerationRequestDto() {
+    }
+
+    public ChangesDto getOldState() {
+        return oldState;
+    }
+
+    public void setOldState(ChangesDto oldState) {
+        this.oldState = oldState;
     }
 
     public TargetType getTargetType() {

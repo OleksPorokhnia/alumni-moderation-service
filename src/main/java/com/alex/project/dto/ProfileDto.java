@@ -1,6 +1,6 @@
 package com.alex.project.dto;
 
-public class ProfileChangesDto implements ChangesDto{
+public class ProfileDto implements ChangesDto{
     private String urlImage;
     private Long facultyNumber;
     private String name;
@@ -12,8 +12,9 @@ public class ProfileChangesDto implements ChangesDto{
     private String country;
     private String workplace;
     private String position;
+    private String email;
 
-    public ProfileChangesDto(Long facultyNumber, String name, String surname, String phoneNumber, String specialty, String field, String form, String country, String workplace, String position) {
+    public ProfileDto(Long facultyNumber, String name, String surname, String phoneNumber, String specialty, String field, String form, String country, String workplace, String position) {
         this.facultyNumber = facultyNumber;
         this.name = name;
         this.surname = surname;
@@ -26,8 +27,16 @@ public class ProfileChangesDto implements ChangesDto{
         this.position = position;
     }
 
-    public ProfileChangesDto() {
+    public ProfileDto() {
 
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getUrlImage() {
