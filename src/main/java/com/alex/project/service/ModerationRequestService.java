@@ -85,6 +85,8 @@ public class ModerationRequestService {
         moderationRequests.setModerator(moderatorName);
         moderationRequests.setUpdated_at(LocalDateTime.now());
 
+        moderationRequestRepository.persist(moderationRequests);
+
         if(moderationRequests.getTargetType() == TargetType.PROFILE) {
             ProfileDto profileDto = (ProfileDto) moderationRequests.getChanges();
             String name = profileDto.getName();
@@ -92,6 +94,6 @@ public class ModerationRequestService {
             //post notification sending
         }
 
-        moderationRequestRepository.persist(moderationRequests);
+
     }
 }

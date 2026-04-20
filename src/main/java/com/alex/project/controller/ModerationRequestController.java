@@ -22,8 +22,8 @@ public class ModerationRequestController {
     }
 
     @GET
-    @Path("/allRequest")
-    public Response getModerationRequests() {
+    @Path("/all")
+    public Response getAllModerationRequests() {
         return Response.ok(moderationRequestService.getAllModerationRequests()).build();
     }
 }
